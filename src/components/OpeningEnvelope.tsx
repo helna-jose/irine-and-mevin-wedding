@@ -7,9 +7,15 @@ import { CornerFlourish, CrossEmblem, FloralDivider } from './Ornaments';
 interface OpeningEnvelopeProps {
   isOpen: boolean;
   onOpen: () => void;
+  /** Called synchronously inside the click gesture so mobile browsers allow audio */
+  onStartMusic?: () => void;
 }
 
-export function OpeningEnvelope({ isOpen, onOpen }: OpeningEnvelopeProps) {
+export function OpeningEnvelope({
+  isOpen,
+  onOpen,
+  onStartMusic,
+}: OpeningEnvelopeProps) {
   const [isOpening, setIsOpening] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -28,6 +34,7 @@ export function OpeningEnvelope({ isOpen, onOpen }: OpeningEnvelopeProps) {
 
   const handleOpen = () => {
     if (isOpening) return;
+    onStartMusic?.();
     setIsOpening(true);
     // Let the wax seal and envelope flap animation play smoothly before revealing the hero
     timerRef.current = window.setTimeout(() => {

@@ -1,17 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Music, Pause, Play, VolumeX } from 'lucide-react';
 import { weddingConfig } from '../config/weddingConfig';
 
 interface MusicPlayerProps {
+  /** Shared audio element so playback can start synchronously on "Open Invitation" click */
+  audioRef: RefObject<HTMLAudioElement | null>;
   /** Only show floating player once the main invitation is revealed */
   visible: boolean;
+  isPlaying: boolean;
+  hasError: boolean;
+  onToggle: () => void;
+  onPlayStateChange: (playing: boolean) => void;
+  onError: () => void;
+  onLoadedMetadata?: () => void;
+  onEnded?: () => void;
 }
 
-export function MusicPlayer({ visible }: MusicPlayerProps) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [hasError, setHasError] = useState(false);
+export function MusicPlayer({
+  audioRef,
+  visible,
+  isPlaying,
+  hasError,
+  onToggle,
+  onPlayStateChange,
+  onError,
+  onLoadedMetadata,
+  onEnded,
+}: MusicPlayerProps) {
   const [showHint, setShowHint] = useState(true);
 
   useEffect(() => {
@@ -23,42 +39,19 @@ export function MusicPlayer({ visible }: MusicPlayerProps) {
     const audio = audioRef.current;
     if (!audio) return;
     audio.volume = 0.45;
-  }, []);
-
-  const togglePlay = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    setShowHint(false);
-
-    if (isPlaying) {
-      audio.pause();
-      setIsPlaying(false);
-      return;
-    }
-
-    try {
-      setHasError(false);
-      await audio.play();
-      setIsPlaying(true);
-    } catch {
-      setHasError(true);
-      setIsPlaying(false);
-    }
-  };
+  }, [audioRef]);
 
   return (
     <>
       <audio
         ref={audioRef}
         src={weddingConfig.music.audioUrl}
-        loop
-        preload="none"
-        onError={() => {
-          setHasError(true);
-          setIsPlaying(false);
-        }}
-        onPause={() => setIsPlaying(false)}
-        onPlay={() => setIsPlaying(true)}
+        preload="metadata"
+        onLoadedMetadata={onLoadedMetadata}
+        onEnded={onEnded}
+        onError={onError}
+        onPause={() => onPlayStateChange(false)}
+        onPlay={() => onPlayStateChange(true)}
       />
 
       <AnimatePresence>
@@ -87,7 +80,10 @@ export function MusicPlayer({ visible }: MusicPlayerProps) {
             {/* Play / Pause Floating Royal Control */}
             <button
               type="button"
-              onClick={togglePlay}
+              onClick={() => {
+                setShowHint(false);
+                onToggle();
+              }}
               aria-label={isPlaying ? 'Pause background music' : 'Play background music'}
               aria-pressed={isPlaying}
               title={

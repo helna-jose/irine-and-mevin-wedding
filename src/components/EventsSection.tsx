@@ -220,7 +220,7 @@ export function EventsSection() {
       label: 'Bride’s Side',
       name: weddingConfig.couple.bride.fullName,
       host: 'Hosted by the Soshy Family',
-      datesSummary: 'May 9 · 12 · 15',
+      datesSummary: 'May 9 · 12',
     });
   }
   if (hasGroomEvents) {
@@ -229,7 +229,7 @@ export function EventsSection() {
       label: 'Groom’s Side',
       name: weddingConfig.couple.groom.fullName,
       host: 'Hosted by the Raphy Family',
-      datesSummary: 'May 16',
+      datesSummary: 'May 15 · 16',
     });
   }
 

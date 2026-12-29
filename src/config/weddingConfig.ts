@@ -74,6 +74,16 @@ export interface WeddingConfig {
     title: string;
     artist: string;
     audioUrl: string;
+    /** Start playback offset in seconds (e.g., 20 to skip intro) */
+    startTimeSeconds?: number;
+  };
+  wishes: {
+    heading: string;
+    subtitle: string;
+    /** Primary inbox receiving guest wishes via FormSubmit */
+    primaryEmail: string;
+    /** Optional second inbox copied on every wish via _cc */
+    ccEmail?: string;
   };
   closing: {
     message: string;
@@ -151,26 +161,14 @@ export const weddingConfig: WeddingConfig = {
       name: 'Sangeet Night',
       date: 'Sunday, May 9, 2027',
       time: '6:00 PM',
-      venue: 'Sangeet Venue',
+      venue: 'Splash Bay',
+      address: 'Eranellur, India',
       googleMapsDirectionsUrl: 'https://share.google/1Fhpxy3sSZ8ZoKyWe',
       footerEmblem: 'hearts',
       description:
         'An evening of joyful music, dance, laughter, and celebration with family and close friends.',
       icon: 'music',
       accentHex: '#C9A45C',
-    },
-    {
-      id: 'madhuramveppu',
-      name: 'Madhuramveppu Ceremony',
-      date: 'Saturday, May 15, 2027',
-      time: '6:00 PM',
-      venue: 'Madhuramveppu Venue',
-      googleMapsDirectionsUrl: 'https://share.google/oK5CZvX7wmXwLBnAl',
-      footerEmblem: 'cross',
-      description:
-        'Join us for a warm traditional evening filled with blessings, sweetness, prayers, and fellowship.',
-      icon: 'flower',
-      accentHex: '#762535',
     },
   ],
 
@@ -197,13 +195,28 @@ export const weddingConfig: WeddingConfig = {
       icon: 'church',
       accentHex: '#5A1A26',
     },
+    {
+      id: 'madhuramveppu',
+      name: 'Madhuramveppu Ceremony',
+      date: 'Saturday, May 15, 2027',
+      time: '6:00 PM',
+      venue: 'Smart Residency',
+      address:
+        'N.H Byepass Road, Marathakkara P.O, Thrissur Ollur, Byepass, Marathakkara',
+      googleMapsDirectionsUrl: 'https://share.google/oK5CZvX7wmXwLBnAl',
+      footerEmblem: 'cross',
+      description:
+        'Join us for a warm traditional evening filled with blessings, sweetness, prayers, and fellowship.',
+      icon: 'flower',
+      accentHex: '#762535',
+    },
   ],
 
   gallery: [
     {
       id: 'album-01',
       src: '/images/album-01.jpg',
-      alt: 'Irine and Mevin smiling together on autumn leaves',
+      alt: 'Irine and Mevin smiling at each other beside a brick castle tower',
     },
     {
       id: 'album-02',
@@ -213,7 +226,7 @@ export const weddingConfig: WeddingConfig = {
     {
       id: 'album-03',
       src: '/images/album-03.jpg',
-      alt: 'Irine and Mevin holding hands walking beneath golden autumn trees',
+      alt: 'Irine and Mevin sitting on a fallen autumn log looking lovingly at each other',
     },
     {
       id: 'album-04',
@@ -223,9 +236,18 @@ export const weddingConfig: WeddingConfig = {
   ],
 
   music: {
-    title: 'Canon in D (Harp & Strings)',
-    artist: 'Ambient Cathedral Theme',
-    audioUrl: '/audio/wedding-theme.wav',
+    title: 'A Thousand Years',
+    artist: 'Wedding Theme',
+    audioUrl: '/audio/a-thousand-years.mp3',
+    startTimeSeconds: 20,
+  },
+
+  wishes: {
+    heading: 'Send Your Wishes',
+    subtitle:
+      'Leave a prayer, blessing, or note for Irine & Mevin — it will be sent straight to their inbox.',
+    primaryEmail: 'irinesoshy2002@gmail.com',
+    ccEmail: 'mevinraphy@gmail.com',
   },
 
   closing: {
