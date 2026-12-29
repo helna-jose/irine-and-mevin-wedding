@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+@theme {
+  /* Royal Indian Palette */
+  --color-ivory: #FBF7F0;
+  --color-parchment: #F4ECE0;
+  --color-gold: #C9A45C;
+  --color-gold-light: #DFC286;
+  --color-gold-deep: #9A7534;
+  --color-blush: #EBD3D0;
+  --color-blush-soft: #F5E6E4;
+  --color-rose: #C89298;
+  --color-maroon: #5A1A26;
+  --color-maroon-deep: #3B0E17;
+  --color-maroon-light: #762535;
+  --color-ink: #2F2224;
+  --color-muted: #6C585B;
+
+  /* Typography */
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+  --font-script: "Great Vibes", "Cormorant Garamond", cursive;
+  --font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--color-ivory);
+    background-image: radial-gradient(
+      circle at 50% 0%,
+      rgba(201, 164, 92, 0.06) 0%,
+      transparent 55%
+    );
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Subtle repeating heirloom paper / lattice pattern */
+.bg-royal-lattice {
+  background-image:
+    radial-gradient(rgba(201, 164, 92, 0.16) 1px, transparent 1px),
+    radial-gradient(rgba(90, 26, 38, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+}
+
+.bg-maroon-ornate {
+  background-color: #46121C;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(201, 164, 92, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(235, 211, 208, 0.08) 0%, transparent 45%),
+    radial-gradient(rgba(223, 194, 134, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+/* Gold shimmer text for special accents */
+.text-gold-gradient {
+  background: linear-gradient(125deg, #F0DCAC 0%, #C9A45C 48%, #E9CE93 78%, #A8813D 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Delicate arched portrait frame */
+.arch-frame {
+  border-radius: 999px 999px 14px 14px;
+}
+
+/* Subtle envelope wax seal shadow */
+.wax-seal {
+  background: radial-gradient(circle at 32% 30%, #8A2B3D 0%, #5A1A26 60%, #3A0E16 100%);
+  box-shadow:
+    0 10px 26px rgba(59, 14, 23, 0.42),
+    inset 0 2px 5px rgba(240, 220, 172, 0.35),
+    inset 0 -3px 8px rgba(24, 5, 9, 0.55);
+}
+
+/* Floating floral petals animation */
+@keyframes petalDrift {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 40px), 108vh, 0) rotate(var(--drift-rot, 240deg));
+    opacity: 0;
+  }
+}
+
+.petal-fall {
+  animation-name: petalDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* Gentle scroll indicator line */
+@keyframes scrollPulse {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+    opacity: 0;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+    opacity: 1;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    opacity: 0;
+  }
+}
+
+.scroll-line {
+  animation: scrollPulse 2.3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Subtle music equalizer bars */
+@keyframes eqBounce {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eqBounce 1.1s ease-in-out infinite;
+}
+
+/* Custom scrollbar for a polished royal feel */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F4ECE0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C9A45C;
+  border-radius: 999px;
+  border: 2px solid #F4ECE0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9A7534;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .petal-fall,
+  .scroll-line,
+  .eq-bar {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
