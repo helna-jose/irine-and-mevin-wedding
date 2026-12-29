@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, Info, Loader2, MailCheck, Send } from 'lucide-react';
+import { Heart, Info, Loader2, Mail, MailCheck, Send } from 'lucide-react';
 import { weddingConfig } from '../config/weddingConfig';
 import {
+  buildMailtoFallbackUrl,
   isWishesEmailConfigured,
   sendWish,
   type WishResult,
@@ -149,16 +150,30 @@ export function WishesSection() {
                   </div>
 
                   {result.isPreviewOnly && (
-                    <div className="mx-auto mt-4 flex max-w-md items-start gap-2.5 rounded-xl border border-gold/45 bg-blush-soft/60 px-4 py-3 text-left text-xs leading-relaxed text-maroon">
-                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-deep" />
-                      <span>
-                        <strong>Setup needed:</strong> Add{' '}
-                        <code className="rounded bg-ivory px-1 py-0.5">
-                          VITE_WISHES_ENDPOINT
-                        </code>{' '}
-                        in Vercel Environment Variables and redeploy so wishes arrive in
-                        your email inbox.
-                      </span>
+                    <div className="mx-auto mt-4 flex max-w-md flex-col items-center gap-3">
+                      <a
+                        href={buildMailtoFallbackUrl(result.wish)}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-gold/80 bg-maroon px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-ivory transition-colors hover:bg-maroon-deep"
+                      >
+                        <Mail className="h-4 w-4 text-gold-light" />
+                        <span>Send via Email App</span>
+                      </a>
+                      <div className="flex items-start gap-2.5 rounded-xl border border-gold/45 bg-blush-soft/60 px-4 py-3 text-left text-xs leading-relaxed text-maroon">
+                        <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-deep" />
+                        <span>
+                          <strong>One-time setup:</strong> Connect a free{' '}
+                          <a
+                            href="https://formspree.io"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline"
+                          >
+                            Formspree
+                          </a>{' '}
+                          URL via <code className="rounded bg-ivory px-1 py-0.5">VITE_WISHES_ENDPOINT</code>{' '}
+                          to send automatically without opening the email app.
+                        </span>
+                      </div>
                     </div>
                   )}
 
@@ -184,11 +199,8 @@ export function WishesSection() {
                     <div className="flex items-start gap-2.5 rounded-xl border border-gold/35 bg-parchment/65 px-4 py-3 text-xs leading-relaxed text-muted">
                       <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-deep" />
                       <span>
-                        Preview mode — connect your email endpoint via{' '}
-                        <code className="rounded bg-ivory px-1 py-0.5 text-maroon">
-                          VITE_WISHES_ENDPOINT
-                        </code>{' '}
-                        to receive wishes in your inbox.
+                        Direct mail service is not linked yet—submitting lets you send
+                        your wish in one tap via your Email app to both Irine &amp; Mevin.
                       </span>
                     </div>
                   )}
@@ -256,12 +268,22 @@ export function WishesSection() {
                   </div>
 
                   {errors.submit && (
-                    <p
+                    <div
                       role="alert"
-                      className="rounded-xl border border-maroon-light/30 bg-blush-soft px-4 py-2.5 text-xs text-maroon-deep"
+                      className="space-y-3 rounded-xl border border-maroon-light/30 bg-blush-soft px-4 py-3 text-xs text-maroon-deep"
                     >
-                      {errors.submit}
-                    </p>
+                      <p>{errors.submit}</p>
+                      <a
+                        href={buildMailtoFallbackUrl({
+                          name: name.trim(),
+                          message: message.trim(),
+                        })}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-maroon/40 bg-ivory px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-maroon transition-colors hover:bg-parchment"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                        <span>Send via Email App</span>
+                      </a>
+                    </div>
                   )}
 
                   <button

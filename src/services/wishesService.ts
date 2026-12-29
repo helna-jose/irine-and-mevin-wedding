@@ -13,86 +13,73 @@ export interface WishResult {
   wish: WishPayload;
 }
 
-interface FormSubmitResponse {
-  success?: boolean | string;
-  message?: string;
-}
-
 /**
- * Defaults to FormSubmit using the couple's emails in `weddingConfig.wishes`.
- * Can also be overridden anytime via `VITE_WISHES_ENDPOINT` (e.g. Formspree).
+ * Email delivery endpoint (Formspree recommended — e.g. https://formspree.io/f/xxxxxxxx).
+ * Set `VITE_WISHES_ENDPOINT` in `.env` / Vercel Environment Variables, OR paste the
+ * Formspree URL directly into `weddingConfig.wishes.endpoint`.
  */
 const ENV_ENDPOINT = import.meta.env.VITE_WISHES_ENDPOINT?.trim() || '';
-const PRIMARY_EMAIL = weddingConfig.wishes.primaryEmail?.trim() || '';
-const CC_EMAIL = weddingConfig.wishes.ccEmail?.trim() || '';
-
-const WISHES_ENDPOINT =
-  ENV_ENDPOINT ||
-  (PRIMARY_EMAIL
-    ? `https://formsubmit.co/ajax/${encodeURIComponent(PRIMARY_EMAIL)}`
-    : '');
-
-const IS_FORMSUBMIT = !ENV_ENDPOINT && WISHES_ENDPOINT.includes('formsubmit.co');
+const CONFIG_ENDPOINT = weddingConfig.wishes.endpoint?.trim() || '';
+const WISHES_ENDPOINT = ENV_ENDPOINT || CONFIG_ENDPOINT;
 
 export function isWishesEmailConfigured(): boolean {
   return WISHES_ENDPOINT.length > 0;
 }
 
+/** Builds a clean mailto fallback link addressed to both couple email IDs */
+export function buildMailtoFallbackUrl(wish: WishPayload): string {
+  const recipients = [
+    weddingConfig.wishes.primaryEmail?.trim(),
+    weddingConfig.wishes.ccEmail?.trim(),
+  ]
+    .filter(Boolean)
+    .join(',');
+
+  const subject = encodeURIComponent(
+    `Wedding Wish from ${wish.name || 'a Guest'} — Irine & Mevin`
+  );
+  const body = encodeURIComponent(
+    `Dear Irine & Mevin,\n\n${wish.message}\n\nWith love,\n${wish.name}`
+  );
+
+  return `mailto:${recipients}?subject=${subject}&body=${body}`;
+}
+
 export async function sendWish(wish: WishPayload): Promise<WishResult> {
   if (!isWishesEmailConfigured()) {
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await new Promise((resolve) => setTimeout(resolve, 450));
     return {
       ok: true,
       isPreviewOnly: true,
       feedback:
-        'Your wish looks wonderful! Email delivery is not connected yet, so this message was not emailed.',
+        'Your wish looks lovely! Direct email delivery needs a Formspree link to send automatically—you can also tap "Send via Email App" below.',
       wish,
     };
   }
 
-  const body: Record<string, string> = {
-    Name: wish.name,
-    'Wish / Prayer': wish.message,
-    _subject: `Wedding Wish from ${wish.name} — Irine & Mevin`,
-  };
-
-  if (IS_FORMSUBMIT) {
-    if (CC_EMAIL) {
-      body._cc = CC_EMAIL;
-    }
-    body._template = 'table';
-    body._captcha = 'false';
-  }
-
-  const response = await fetch(WISHES_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify(body),
-  });
-
-  let payload: FormSubmitResponse | null = null;
+  let response: Response;
   try {
-    payload = (await response.json()) as FormSubmitResponse;
+    response = await fetch(WISHES_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        name: wish.name,
+        message: wish.message,
+        _subject: `Wedding Wish from ${wish.name} — Irine & Mevin`,
+      }),
+    });
   } catch {
-    payload = null;
+    throw new Error(
+      'Unable to reach the mail service right now. Please try again in a moment, or tap "Send via Email App" below.'
+    );
   }
 
-  const explicitlyFailed =
-    payload !== null &&
-    (payload.success === false || payload.success === 'false');
-
-  if (!response.ok || explicitlyFailed) {
-    const serverMsg = payload?.message?.toLowerCase() || '';
-    if (serverMsg.includes('activat')) {
-      throw new Error(
-        'Email delivery needs one-time activation. Please check Irine’s inbox and click "Activate Form" from FormSubmit, then try again.'
-      );
-    }
+  if (!response.ok) {
     throw new Error(
-      'We could not deliver your wish right now. Please try again in a moment.'
+      'We could not deliver your wish right now. Please try again in a moment, or tap "Send via Email App" below.'
     );
   }
 
@@ -100,7 +87,7 @@ export async function sendWish(wish: WishPayload): Promise<WishResult> {
     ok: true,
     isPreviewOnly: false,
     feedback:
-      'Your heartfelt wish has been sent to Irine & Mevin’s inbox. Thank you for blessing their new journey!',
+      'Your heartfelt wish has been sent to Irine & Mevin. Thank you for blessing their new journey!',
     wish,
   };
 }

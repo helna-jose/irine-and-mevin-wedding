@@ -80,9 +80,11 @@ export interface WeddingConfig {
   wishes: {
     heading: string;
     subtitle: string;
-    /** Primary inbox receiving guest wishes via FormSubmit */
+    /** Formspree endpoint URL, e.g. https://formspree.io/f/xxxxxxxx */
+    endpoint?: string;
+    /** Used for the one-tap Email App fallback button */
     primaryEmail: string;
-    /** Optional second inbox copied on every wish via _cc */
+    /** Optional second inbox copied on the Email App fallback */
     ccEmail?: string;
   };
   closing: {
@@ -246,6 +248,7 @@ export const weddingConfig: WeddingConfig = {
     heading: 'Send Your Wishes',
     subtitle:
       'Leave a prayer, blessing, or note for Irine & Mevin — it will be sent straight to their inbox.',
+    endpoint: 'https://formspree.io/f/meaknpen',
     primaryEmail: 'irinesoshy2002@gmail.com',
     ccEmail: 'mevinraphy@gmail.com',
   },
