@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Formspree / email form endpoint URL, e.g. https://formspree.io/f/your-id */
-  readonly VITE_WISHES_ENDPOINT?: string;
+  /** Optional override for the Google Apps Script Web App URL (.../exec) */
+  readonly VITE_GOOGLE_SHEET_URL?: string;
 }
 
 interface ImportMeta {

@@ -7,79 +7,78 @@ export interface WishPayload {
 
 export interface WishResult {
   ok: boolean;
-  /** True when no live email endpoint is configured yet (preview mode). */
+  /** True when the Google Apps Script Web App URL has not been added yet. */
   isPreviewOnly: boolean;
   feedback: string;
   wish: WishPayload;
 }
 
-/**
- * Email delivery endpoint (Formspree recommended — e.g. https://formspree.io/f/xxxxxxxx).
- * Set `VITE_WISHES_ENDPOINT` in `.env` / Vercel Environment Variables, OR paste the
- * Formspree URL directly into `weddingConfig.wishes.endpoint`.
- */
-const ENV_ENDPOINT = import.meta.env.VITE_WISHES_ENDPOINT?.trim() || '';
-const CONFIG_ENDPOINT = weddingConfig.wishes.endpoint?.trim() || '';
-const WISHES_ENDPOINT = ENV_ENDPOINT || CONFIG_ENDPOINT;
-
-export function isWishesEmailConfigured(): boolean {
-  return WISHES_ENDPOINT.length > 0;
+interface SheetScriptResponse {
+  ok?: boolean;
+  error?: string;
 }
 
-/** Builds a clean mailto fallback link addressed to both couple email IDs */
-export function buildMailtoFallbackUrl(wish: WishPayload): string {
-  const recipients = [
-    weddingConfig.wishes.primaryEmail?.trim(),
-    weddingConfig.wishes.ccEmail?.trim(),
-  ]
-    .filter(Boolean)
-    .join(',');
+/**
+ * Set `wishes.googleSheetScriptUrl` in `src/config/weddingConfig.ts`
+ * (or `VITE_GOOGLE_SHEET_URL` in Vercel Environment Variables) to the
+ * deployed Google Apps Script Web App URL ending in `/exec`.
+ */
+const ENV_URL = import.meta.env.VITE_GOOGLE_SHEET_URL?.trim() || '';
+const CONFIG_URL = weddingConfig.wishes.googleSheetScriptUrl?.trim() || '';
+const SHEET_SCRIPT_URL = ENV_URL || CONFIG_URL;
 
-  const subject = encodeURIComponent(
-    `Wedding Wish from ${wish.name || 'a Guest'} — Irine & Mevin`
-  );
-  const body = encodeURIComponent(
-    `Dear Irine & Mevin,\n\n${wish.message}\n\nWith love,\n${wish.name}`
-  );
-
-  return `mailto:${recipients}?subject=${subject}&body=${body}`;
+export function isGoogleSheetConfigured(): boolean {
+  return SHEET_SCRIPT_URL.length > 0;
 }
 
 export async function sendWish(wish: WishPayload): Promise<WishResult> {
-  if (!isWishesEmailConfigured()) {
+  if (!isGoogleSheetConfigured()) {
     await new Promise((resolve) => setTimeout(resolve, 450));
     return {
       ok: true,
       isPreviewOnly: true,
       feedback:
-        'Your wish looks lovely! Direct email delivery needs a Formspree link to send automatically—you can also tap "Send via Email App" below.',
+        'Your wish looks lovely! The Google Sheet link is not connected yet, so this message was not saved.',
       wish,
     };
   }
 
   let response: Response;
   try {
-    response = await fetch(WISHES_ENDPOINT, {
+    // Use text/plain so browsers skip CORS preflight OPTIONS requests,
+    // which Google Apps Script Web Apps do not handle directly.
+    response = await fetch(SHEET_SCRIPT_URL, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
+        'Content-Type': 'text/plain;charset=utf-8',
       },
       body: JSON.stringify({
         name: wish.name,
         message: wish.message,
-        _subject: `Wedding Wish from ${wish.name} — Irine & Mevin`,
       }),
     });
   } catch {
     throw new Error(
-      'Unable to reach the mail service right now. Please try again in a moment, or tap "Send via Email App" below.'
+      'Unable to save your wish right now. Please check your connection and try again.'
     );
   }
 
   if (!response.ok) {
     throw new Error(
-      'We could not deliver your wish right now. Please try again in a moment, or tap "Send via Email App" below.'
+      'We could not save your wish right now. Please try again in a moment.'
+    );
+  }
+
+  let payload: SheetScriptResponse | null = null;
+  try {
+    payload = (await response.json()) as SheetScriptResponse;
+  } catch {
+    payload = null;
+  }
+
+  if (payload && payload.ok === false) {
+    throw new Error(
+      payload.error || 'We could not save your wish right now. Please try again.'
     );
   }
 
@@ -87,7 +86,7 @@ export async function sendWish(wish: WishPayload): Promise<WishResult> {
     ok: true,
     isPreviewOnly: false,
     feedback:
-      'Your heartfelt wish has been sent to Irine & Mevin. Thank you for blessing their new journey!',
+      'Your heartfelt wish has been saved for Irine & Mevin. Thank you for blessing their new journey!',
     wish,
   };
 }
