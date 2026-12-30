@@ -244,7 +244,7 @@ export const weddingConfig: WeddingConfig = {
     heading: 'Send Your Wishes',
     subtitle: 'Leave a prayer, blessing, or warm note for Irine & Mevin.',
     googleSheetScriptUrl:
-      'https://script.google.com/macros/s/AKfycbyiFppwKhAefVswKCjKr9xNA-lFdB_Z3yQ5SW5aaX1lPqsVnF7Pi9q9SigXkFj3S0B2/exec',
+      'https://script.google.com/macros/s/AKfycbxjuSYNqoPJjfomrIpGu1cQB747EdE0ABeJPLjOdygzRBFTfB-XQsUM9juNNAhV4bM9/exec',
   },
 
   closing: {
